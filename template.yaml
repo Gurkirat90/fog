@@ -1,0 +1,210 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Fog Mode private, time-limited NDLS demo
+Parameters:
+  OperatorCidr:
+    Type: String
+    AllowedPattern: '([0-9]{1,3}\.){3}[0-9]{1,3}/32'
+  RecipientDigest:
+    Type: String
+    AllowedPattern: '[a-f0-9]{64}'
+    NoEcho: true
+  EndUtc:
+    Type: String
+    Description: UTC end of the authorised demo window
+Globals:
+  Function:
+    Runtime: nodejs24.x
+    CodeUri: build/lambda/
+    Timeout: 25
+    MemorySize: 256
+    LoggingConfig:
+      LogGroup: !Ref DemoLog
+    Environment:
+      Variables:
+        TABLE: !Ref Journeys
+        END_UTC: !Ref EndUtc
+Resources:
+  DemoLog:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 7
+  Journeys:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: id, AttributeType: S}
+        - {AttributeName: workKey, AttributeType: S}
+      KeySchema:
+        - {AttributeName: id, KeyType: HASH}
+      GlobalSecondaryIndexes:
+        - IndexName: work
+          KeySchema: [{AttributeName: workKey, KeyType: HASH}]
+          Projection: {ProjectionType: KEYS_ONLY}
+      TimeToLiveSpecification: {AttributeName: expires, Enabled: true}
+  PrivateTopic:
+    Type: AWS::SNS::Topic
+  DemoApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: demo
+      EndpointConfiguration: REGIONAL
+      OpenApiVersion: '3.0.1'
+      MethodSettings:
+        - {ResourcePath: '/*', HttpMethod: '*', ThrottlingRateLimit: 10, ThrottlingBurstLimit: 20, DataTraceEnabled: false}
+      Auth:
+        ResourcePolicy:
+          IpRangeWhitelist: [!Ref OperatorCidr]
+          CustomStatements:
+            - Effect: Deny
+              Principal: '*'
+              Action: execute-api:Invoke
+              Resource: execute-api:/*
+              Condition:
+                NotIpAddress:
+                  aws:SourceIp: !Ref OperatorCidr
+  CardApi:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.api
+      Role: !GetAtt CardRole.Arn
+      Events:
+        Root:
+          Type: Api
+          Properties: {RestApiId: !Ref DemoApi, Path: /, Method: get}
+        Routes:
+          Type: Api
+          Properties: {RestApiId: !Ref DemoApi, Path: '/{proxy+}', Method: any}
+  Operator:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.operator
+      Role: !GetAtt CardRole.Arn
+  Clock:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.clock
+      Role: !GetAtt ClockRole.Arn
+      Environment:
+        Variables: {WORKER: !Ref Worker}
+  Worker:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.worker
+      Role: !GetAtt WorkerRole.Arn
+      Environment:
+        Variables:
+          TOPIC: !Ref PrivateTopic
+          RECIPIENT_DIGEST: !Ref RecipientDigest
+  DemoGroup:
+    Type: AWS::Scheduler::ScheduleGroup
+  Timer:
+    Type: AWS::Scheduler::Schedule
+    Properties:
+      GroupName: !Ref DemoGroup
+      State: ENABLED
+      EndDate: !Ref EndUtc
+      ScheduleExpression: rate(1 minute)
+      FlexibleTimeWindow: {Mode: 'OFF'}
+      Target:
+        Arn: !GetAtt Clock.Arn
+        RoleArn: !GetAtt TimerRole.Arn
+        Input: '{"scheduledAt":"<aws.scheduler.scheduled-time>","execution":"<aws.scheduler.execution-id>"}'
+        RetryPolicy: {MaximumRetryAttempts: 2, MaximumEventAgeInSeconds: 120}
+  TimerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: scheduler.amazonaws.com}
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+                aws:SourceArn: !GetAtt DemoGroup.Arn
+      Policies:
+        - PolicyName: InvokeDemoClock
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - {Effect: Allow, Action: 'lambda:InvokeFunction', Resource: !GetAtt Clock.Arn}
+  CardRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: CardAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: ['logs:CreateLogStream', 'logs:PutLogEvents']
+                Resource: !GetAtt DemoLog.Arn
+              - Effect: Allow
+                Action: ['dynamodb:GetItem', 'dynamodb:PutItem']
+                Resource: !GetAtt Journeys.Arn
+  WorkerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: WorkerAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: ['logs:CreateLogStream', 'logs:PutLogEvents']
+                Resource: !GetAtt DemoLog.Arn
+              - Effect: Allow
+                Action: ['dynamodb:GetItem', 'dynamodb:PutItem']
+                Resource: !GetAtt Journeys.Arn
+              - Effect: Allow
+                Action: ['sns:ListSubscriptionsByTopic', 'sns:Publish']
+                Resource: !Ref PrivateTopic
+  ClockRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: ClockAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: ['logs:CreateLogStream', 'logs:PutLogEvents']
+                Resource: !GetAtt DemoLog.Arn
+              - Effect: Allow
+                Action: ['dynamodb:GetItem', 'dynamodb:PutItem']
+                Resource: !GetAtt Journeys.Arn
+              - Effect: Allow
+                Action: dynamodb:Query
+                Resource: !Sub '${Journeys.Arn}/index/work'
+              - Effect: Allow
+                Action: lambda:InvokeFunction
+                Resource: !GetAtt Worker.Arn
+Outputs:
+  BrowserUrl:
+    Value: !Sub 'https://${DemoApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/demo/'
+  TopicArn: {Value: !Ref PrivateTopic}
+  OperatorFunction: {Value: !Ref Operator}
+  ScheduleGroup: {Value: !Ref DemoGroup}
+  ScheduleName: {Value: !Ref Timer}
+  LogGroup: {Value: !Ref DemoLog}

@@ -1,0 +1,36 @@
+{
+  "name": "fog-mode",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.14.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test dist/tests/*.test.js",
+    "scorecard": "npm run build --silent && node dist/scripts/scorecard.js",
+    "replay": "npm run build --silent && node dist/scripts/replay.js",
+    "web": "vite build web --base ./ --outDir ../build/web --emptyOutDir && node ops/offline-shell.mjs",
+    "start": "npm run build && npm run web && node dist/local/server.js",
+    "operator": "node dist/local/operator.js",
+    "package:aws": "npm run build && npm run web && node ops/package.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "typescript": "5.9.3",
+    "vite": "^7.3.8"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1193.0",
+    "@aws-sdk/client-lambda": "^3.1193.0",
+    "@aws-sdk/client-sns": "^3.1193.0",
+    "@aws-sdk/lib-dynamodb": "^3.1193.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

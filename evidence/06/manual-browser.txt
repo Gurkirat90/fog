@@ -1,0 +1,1 @@
+PASS · terminal correction NDLS/DLI → manual A/B → +5 minutes → monitor C → return to B → end → voluntary unknown → reload

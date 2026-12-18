@@ -1,0 +1,42 @@
+{
+  "browser": "159.0.8154.112",
+  "report": [
+    {
+      "viewport": 390,
+      "entry": "touch sample",
+      "checked": "warning, backup detail, repeated event, recovery, historical preview, explicit apply, offline reload, expiry, unknown boarding, cancellation, empty backup, voluntary outcome, saved allowance reuse",
+      "minimumWarningTextContrast": 5.01,
+      "preview": {
+        "unchangedEntireRow": true,
+        "decision": 3,
+        "preference": 1,
+        "alerts": 2
+      },
+      "applied": {
+        "extra": 5,
+        "preference": 2,
+        "alerts": 2
+      },
+      "offlineClockAdvanceMinutes": 12
+    },
+    {
+      "viewport": 1280,
+      "entry": "corrected manual",
+      "checked": "warning, backup detail, repeated event, recovery, historical preview, explicit apply, offline reload, expiry, unknown boarding, cancellation, empty backup, voluntary outcome, saved allowance reuse",
+      "minimumWarningTextContrast": 5.01,
+      "preview": {
+        "unchangedEntireRow": true,
+        "decision": 3,
+        "preference": 1,
+        "alerts": 2
+      },
+      "applied": {
+        "extra": 5,
+        "preference": 2,
+        "alerts": 2
+      },
+      "offlineClockAdvanceMinutes": 12
+    }
+  ],
+  "pageErrors": []
+}

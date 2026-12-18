@@ -1,0 +1,74 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { LocalStore } from '../local/store.js';
+import { advance, baseline, deliver, modify, reset } from '../app/journey.js';
+import { route } from '../app/http.js';
+const fresh = async (enrolled:boolean) => {
+  const db = new LocalStore(':memory:');
+  const row = baseline('test','private',Date.now());
+  Object.assign(row,{phase:'running',enrolled});
+  await db.put(row,0);
+  return {db,row};
+};
+test('two concurrent scheduled deliveries commit one warning and one worker claims it', async () => {
+  const {db,row} = await fresh(true);
+  const tick = row.lastTick + 1000;
+  await Promise.all([advance(db,row.id,tick,'first'),advance(db,row.id,tick,'retry')]);
+  const risk = (await db.get(row.id))!;
+  assert.equal(risk.step,1);
+  assert.deepEqual(risk.outbox.map(a=>[a.version,a.state]),[[2,'pending']]);
+  let sent = 0;
+  const publish = async () => String(++sent);
+  await Promise.all([deliver(db,row.id,publish),deliver(db,row.id,publish)]);
+  assert.equal(sent,1);
+  assert.equal((await db.get(row.id))?.outbox[0]?.publication,'1');
+  db.db.close();
+});
+test('stale slots, superseded outbox and reset cannot reinstate an obsolete warning', async () => {
+  const {db,row} = await fresh(true);
+  const tick = row.lastTick + 1000;
+  for (let i=0;i<3;i++) await advance(db,row.id,tick+i,'scheduler');
+  const final = (await advance(db,row.id,tick,'old'))!;
+  assert.deepEqual(final.outbox.map(a=>a.state),['superseded','pending']);
+  assert.deepEqual(final.trace.map(t=>t.assessment?.version),[1,2,undefined,3]);
+  await deliver(db,row.id,async alert => {assert.equal(alert.version,3); return 'fake';});
+  const restarted = (await reset(db,row.id))!;
+  assert.equal(restarted.run,2);
+  assert.equal(restarted.phase,'ready');
+  assert.equal(restarted.ownerHash,row.ownerHash);
+  assert.deepEqual(restarted.outbox,[]);
+  assert.equal(restarted.enrolled,false);
+  db.db.close();
+});
+test('opt-out evaluates the same decisions and never enqueues',async () => {
+  const {db,row} = await fresh(false);
+  for (let i=1;i<=3;i++) await advance(db,row.id,row.lastTick+i,'timer');
+  const last = (await db.get(row.id))!;
+  assert.equal(last.decision.version,3);
+  assert.equal(last.outbox.length,0);
+  db.db.close();
+});
+test('indeterminate publish retains lease and retries same key after expiry',async () => {
+  const {db,row} = await fresh(true);
+  await advance(db,row.id,row.lastTick+1,'tick');
+  await assert.rejects(deliver(db,row.id,async () => {throw new Error('acceptance unknown');}));
+  await deliver(db,row.id,async () => assert.fail('lease still owned'));
+  await modify(db,row.id,r=>{r.outbox[0]!.retryAt=0; return true;});
+  await deliver(db,row.id,async a=>{assert.equal(a.key,row.id+'/1/2');return 'retry';});
+  assert.equal((await db.get(row.id))?.outbox[0]?.attempts,2);
+  db.db.close();
+});
+test('only the owning browser session can read the card or opt in',async () => {
+  const db = new LocalStore(':memory:');
+  const r = {method:'POST',path:'/api/sample',client:'fog-card',cookie:''};
+  const result = await route(r,db,'.',true);
+  assert.equal(result.statusCode,201);
+  assert.ok(!result.body.includes('ownerHash'));
+  assert.equal(JSON.parse(result.body).enrolled,false);
+  const cookie = (result.headers as Record<string,string>)['Set-Cookie']!.split(';')[0]!;
+  const invalid = cookie.slice(0,-2) + 'zz';
+  assert.equal((await route({...r,path:'/api/enroll',cookie:invalid},db,'.',true)).statusCode,401);
+  assert.equal((await route({...r,path:'/api/enroll',cookie,client:''},db,'.',true)).statusCode,403);
+  assert.equal(JSON.parse((await route({...r,path:'/api/enroll',cookie},db,'.',true)).body).enrolled,true);
+  db.db.close();
+});

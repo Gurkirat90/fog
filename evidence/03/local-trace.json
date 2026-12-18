@@ -1,0 +1,79 @@
+{
+  "id": "0ce63c7c-8445-488c-b4cf-43af718548d7",
+  "run": 1,
+  "phase": "finished",
+  "trace": [
+    {
+      "event": "A1+B1",
+      "invocation": "sample",
+      "version": 1,
+      "asOf": "2026-12-18T18:10:00+05:30",
+      "storedDecision": {
+        "action": "Keep the original plan",
+        "gapMinutes": 28,
+        "version": 1,
+        "changedAt": "2026-12-18T18:10:00+05:30"
+      }
+    },
+    {
+      "event": "A2",
+      "invocation": "local-41dc6bca-9ca7-4041-8246-59e49d971717",
+      "version": 2,
+      "asOf": "2026-12-18T18:11:00+05:30",
+      "storedDecision": {
+        "action": "Prepare the backup now",
+        "gapMinutes": 8,
+        "version": 2,
+        "changedAt": "2026-12-18T18:11:00+05:30"
+      }
+    },
+    {
+      "event": "A2",
+      "invocation": "local-c3f95e7d-dc14-40e9-bf67-75913d293a29",
+      "version": 2,
+      "asOf": "2026-12-18T18:12:00+05:30"
+    },
+    {
+      "event": "B2",
+      "invocation": "local-734d45d7-c890-46fd-b68c-c9779a21ebb6",
+      "version": 3,
+      "asOf": "2026-12-18T18:13:00+05:30",
+      "storedDecision": {
+        "action": "Keep the original plan",
+        "gapMinutes": 28,
+        "version": 3,
+        "changedAt": "2026-12-18T18:13:00+05:30"
+      }
+    }
+  ],
+  "outbox": [
+    {
+      "key": "0ce63c7c-8445-488c-b4cf-43af718548d7/1/2",
+      "event": "A2",
+      "version": 2,
+      "state": "published",
+      "publication": "local-134d9d57-4d30-4ea6-8e5c-baff8cdf5bb4",
+      "attempts": 1
+    },
+    {
+      "key": "0ce63c7c-8445-488c-b4cf-43af718548d7/1/3",
+      "event": "B2",
+      "version": 3,
+      "state": "published",
+      "publication": "local-12d19fe1-aa43-4eed-9308-517b2c92268b",
+      "attempts": 1
+    }
+  ],
+  "localInbox": [
+    {
+      "publication": "local-134d9d57-4d30-4ea6-8e5c-baff8cdf5bb4",
+      "decisionKey": "0ce63c7c-8445-488c-b4cf-43af718548d7/1/2",
+      "message": "Demo journey\nPrepare the backup now\n4\u201310 minutes short of the transfer allowance\nCheck 2026-12-18T19:25:00+05:30 \u00b7 scheduled to verify \u00b7 seats unknown\nAs of 2026-12-18T18:11:00+05:30\nDecision 0ce63c7c-8445-488c-b4cf-43af718548d7/1/2\nEvent A2"
+    },
+    {
+      "publication": "local-12d19fe1-aa43-4eed-9308-517b2c92268b",
+      "decisionKey": "0ce63c7c-8445-488c-b4cf-43af718548d7/1/3",
+      "message": "Demo journey\nKeep the original plan\n10 minutes beyond the upper allowance\nAs of 2026-12-18T18:13:00+05:30\nDecision 0ce63c7c-8445-488c-b4cf-43af718548d7/1/3\nEvent B2"
+    }
+  ]
+}

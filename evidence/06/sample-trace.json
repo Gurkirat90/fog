@@ -1,0 +1,158 @@
+{
+  "id": "7fdad055-89f8-47af-8c8a-d64fdb057f35",
+  "run": 1,
+  "phase": "finished",
+  "trace": [
+    {
+      "event": "A1+B1",
+      "invocation": "sample",
+      "version": 1,
+      "asOf": "2026-12-18T18:10:00+05:30",
+      "storedDecision": {
+        "action": "Keep the original plan",
+        "gapMinutes": 28,
+        "version": 1,
+        "changedAt": "2026-12-18T18:10:00+05:30"
+      }
+    },
+    {
+      "event": "A2",
+      "invocation": "local-9950a282-4694-430c-963e-1056cc024f41",
+      "version": 2,
+      "asOf": "2026-12-18T18:11:00+05:30",
+      "storedDecision": {
+        "action": "Prepare the backup now",
+        "gapMinutes": 8,
+        "version": 2,
+        "changedAt": "2026-12-18T18:11:00+05:30"
+      }
+    },
+    {
+      "event": "A2",
+      "invocation": "local-75f3c28e-03f2-4ed5-9e98-837ac11f5b31",
+      "version": 2,
+      "asOf": "2026-12-18T18:12:00+05:30"
+    },
+    {
+      "event": "B2",
+      "invocation": "local-fbff2ae7-8de1-4f6e-b6f4-366b1992c18f",
+      "version": 3,
+      "asOf": "2026-12-18T18:13:00+05:30",
+      "storedDecision": {
+        "action": "Keep the original plan",
+        "gapMinutes": 28,
+        "version": 3,
+        "changedAt": "2026-12-18T18:13:00+05:30"
+      }
+    },
+    {
+      "event": "B-late",
+      "invocation": "local-782aab94-9afb-4bb2-848b-96becd3bda6c",
+      "version": 3,
+      "asOf": "2026-12-18T18:14:00+05:30"
+    },
+    {
+      "event": "freshness",
+      "invocation": "local-cd179b0b-576e-4c81-985c-ce32a8d7803f",
+      "version": 4,
+      "asOf": "2026-12-18T12:51:00.000Z",
+      "storedDecision": {
+        "action": "Verify the named train",
+        "gapMinutes": null,
+        "version": 4,
+        "changedAt": "2026-12-18T12:51:00.000Z"
+      }
+    },
+    {
+      "event": "freshness",
+      "invocation": "local-c5ab30a2-b6f2-41e0-a4a1-dbe365d8782f",
+      "version": 5,
+      "asOf": "2026-12-18T12:53:00.000Z",
+      "storedDecision": {
+        "action": "Verify the named train",
+        "gapMinutes": null,
+        "version": 5,
+        "changedAt": "2026-12-18T12:53:00.000Z"
+      }
+    }
+  ],
+  "exposures": [
+    {
+      "version": 1,
+      "renderedAt": "2026-12-18T16:10:01.899Z"
+    },
+    {
+      "version": 2,
+      "renderedAt": "2026-12-18T16:10:03.108Z"
+    },
+    {
+      "version": 3,
+      "renderedAt": "2026-12-18T16:10:19.153Z"
+    }
+  ],
+  "outcome": null,
+  "outbox": [
+    {
+      "key": "7fdad055-89f8-47af-8c8a-d64fdb057f35/1/2",
+      "event": "A2",
+      "version": 2,
+      "state": "published",
+      "publication": "local-0c0393cf-a990-4d04-b2de-c5666452b09a",
+      "attempts": 1,
+      "lastAttemptAt": 1797610202156,
+      "publishedAt": 1797610202157
+    },
+    {
+      "key": "7fdad055-89f8-47af-8c8a-d64fdb057f35/1/3",
+      "event": "B2",
+      "version": 3,
+      "state": "published",
+      "publication": "local-3c45f5c7-091c-4214-b9e4-7d590b975cca",
+      "attempts": 1,
+      "lastAttemptAt": 1797610218158,
+      "publishedAt": 1797610218159
+    },
+    {
+      "key": "7fdad055-89f8-47af-8c8a-d64fdb057f35/1/4",
+      "event": "freshness",
+      "version": 4,
+      "state": "published",
+      "publication": "local-4ecb84f6-fc31-4412-9678-706002de97a1",
+      "attempts": 1,
+      "lastAttemptAt": 1797610282170,
+      "publishedAt": 1797610282172
+    },
+    {
+      "key": "7fdad055-89f8-47af-8c8a-d64fdb057f35/1/5",
+      "event": "freshness",
+      "version": 5,
+      "state": "published",
+      "publication": "local-c97febf6-8a8b-42dd-a5d2-7f930a73f3c4",
+      "attempts": 1,
+      "lastAttemptAt": 1797610298175,
+      "publishedAt": 1797610298176
+    }
+  ],
+  "localInbox": [
+    {
+      "publication": "local-0c0393cf-a990-4d04-b2de-c5666452b09a",
+      "decisionKey": "7fdad055-89f8-47af-8c8a-d64fdb057f35/1/2",
+      "message": "Demo journey\nPrepare the backup now\n4–10 minutes short of the transfer allowance\nCheck 2026-12-18T19:25:00+05:30 · scheduled to verify · seats unknown\nAs of 2026-12-18T18:11:00+05:30\nDecision 7fdad055-89f8-47af-8c8a-d64fdb057f35/1/2\nEvent A2"
+    },
+    {
+      "publication": "local-3c45f5c7-091c-4214-b9e4-7d590b975cca",
+      "decisionKey": "7fdad055-89f8-47af-8c8a-d64fdb057f35/1/3",
+      "message": "Demo journey\nKeep the original plan\n10 minutes beyond the upper allowance\nAs of 2026-12-18T18:13:00+05:30\nDecision 7fdad055-89f8-47af-8c8a-d64fdb057f35/1/3\nEvent B2"
+    },
+    {
+      "publication": "local-4ecb84f6-fc31-4412-9678-706002de97a1",
+      "decisionKey": "7fdad055-89f8-47af-8c8a-d64fdb057f35/1/4",
+      "message": "Demo journey\nVerify the named train\nA: report expired\nAs of 2026-12-18T12:51:00.000Z\nDecision 7fdad055-89f8-47af-8c8a-d64fdb057f35/1/4\nEvent freshness"
+    },
+    {
+      "publication": "local-c97febf6-8a8b-42dd-a5d2-7f930a73f3c4",
+      "decisionKey": "7fdad055-89f8-47af-8c8a-d64fdb057f35/1/5",
+      "message": "Demo journey\nVerify the named train\nA: report expired, B: report expired\nAs of 2026-12-18T12:53:00.000Z\nDecision 7fdad055-89f8-47af-8c8a-d64fdb057f35/1/5\nEvent freshness"
+    }
+  ]
+}

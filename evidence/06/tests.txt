@@ -1,0 +1,75 @@
+
+> fog-mode@0.1.0 test
+> npm run build && node --test dist/tests/*.test.js
+
+
+> fog-mode@0.1.0 build
+> tsc -p tsconfig.json
+
+✔ eight-minute-gap (3.881625ms)
+✔ lower-bound (0.566125ms)
+✔ upper-bound (0.456583ms)
+✔ onward-delayed-only (0.3285ms)
+✔ extra-five (0.353541ms)
+✔ unknown-platform (0.268709ms)
+✔ just-before-expiry (0.283833ms)
+✔ at-expiry (0.276125ms)
+✔ just-after-expiry (0.333041ms)
+✔ missing-inbound (0.420666ms)
+✔ cancelled-over-old-forecast (0.4725ms)
+✔ departed-unknown-boarding (0.300291ms)
+✔ departed-still-inbound (0.419416ms)
+✔ departed-over-future-forecast (0.338833ms)
+✔ completed-over-cancellation (0.231375ms)
+✔ different-delhi-terminal (0.200542ms)
+✔ midnight-exactly-reachable (0.332917ms)
+✔ no-eligible-backup (0.553ms)
+✔ fresh-verified-first (0.509291ms)
+✔ candidate-specific-walk (0.348541ms)
+✔ stale-backup-excluded (0.374917ms)
+✔ persistent replay retains late input and reconstructs knowledge at ingestion time (10.317792ms)
+✔ equal source times use correction revision then event ID independently of load order (0.471ms)
+✔ duplicates retain first receipt; conflicting event ID is rejected without replacing the report (0.389125ms)
+✔ call identity isolates stop, station, leg and service date (0.114625ms)
+✔ later confirmed running correction clears cancellation only after receipt (0.266708ms)
+✔ invalid or physically impossible times produce verification (0.853833ms)
+✔ actual departure remains authoritative after later forecasts and expiry (0.236292ms)
+✔ invalid allowance cannot yield a comfortable decision (0.383834ms)
+✔ eligible ties use stable dated call identity; train changes are scoped (0.341458ms)
+✔ different boarding status and terminal monitoring precede stale estimates (0.193583ms)
+✔ full instants and per-leg evidence match the hand-authored example (0.225166ms)
+✔ empty shortlist and stale evidence require enquiry; a negative gap is actionable (0.372875ms)
+✔ malformed evidence cannot enter the restored history as a fresh forecast (0.175375ms)
+(node:92433) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ manual API derives NDLS, rejects mismatched terminals, dates, destinations and injected fields (7.438333ms)
+✔ switch follows the offered dated service, supersedes pending warning and permits returning to original (8.853958ms)
+✔ two sessions: close A with pending warning, replay and dispatch, B continues through recovery (11.191792ms)
+✔ board confirmation is terminal, outcomes and rendered exposures require distinct owner operations (6.152166ms)
+✔ late input remains in history; a silent feed expires exactly at ten simulated minutes (6.43575ms)
+✔ concurrent observation copies coalesce; changed backup creates one replacement alert (3.9135ms)
+✔ known rejection retries the same key; ambiguous acceptance can duplicate provider delivery (3.896083ms)
+✔ an expired worker finishing after its replacement cannot overwrite its receipt (1.975792ms)
+✔ worker rechecks consent after preflight; accepted in-flight send cannot reopen completed trip (3.561084ms)
+✔ bounded scheduler page advances beyond its first sixteen active journeys (8.130791ms)
+✔ a retimed named backup revises the card and pending alert; evidence-only updates stay quiet (3.866916ms)
+✔ Stage 3 completed replay stays frozen until explicit resume and then expires (6.304542ms)
+✔ scoped history preview uses ingest time and never writes preferences, exposures or deliveries (4.185417ms)
+✔ historical preview follows the monitoring target that was known at the selected instant (2.088292ms)
+✔ after a switch, an already booked service cannot reappear as a new backup (2.554333ms)
+✔ overnight backup shows NDLS boarding date as well as the origin operating date (10.447833ms)
+(node:92435) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ two concurrent scheduled deliveries commit one warning and one worker claims it (7.057459ms)
+✔ stale slots, superseded outbox and reset cannot reinstate an obsolete warning (2.78325ms)
+✔ opt-out evaluates the same decisions and never enqueues (1.664125ms)
+✔ indeterminate publish retains lease and retries same key after expiry (3.085375ms)
+✔ only the owning browser session can read the card or opt in (1.753708ms)
+ℹ tests 55
+ℹ suites 0
+ℹ pass 55
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 176.047708

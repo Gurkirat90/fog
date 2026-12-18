@@ -1,0 +1,50 @@
+
+> fog-mode@0.1.0 test
+> npm run build && node --test dist/tests/*.test.js
+
+
+> fog-mode@0.1.0 build
+> tsc -p tsconfig.json
+
+✔ eight-minute-gap (2.213042ms)
+✔ lower-bound (0.238791ms)
+✔ upper-bound (0.19125ms)
+✔ onward-delayed-only (0.153125ms)
+✔ extra-five (0.191375ms)
+✔ unknown-platform (0.1495ms)
+✔ just-before-expiry (0.174041ms)
+✔ at-expiry (0.123875ms)
+✔ just-after-expiry (0.114708ms)
+✔ missing-inbound (0.136542ms)
+✔ cancelled-over-old-forecast (0.157292ms)
+✔ departed-unknown-boarding (0.129916ms)
+✔ departed-still-inbound (0.153416ms)
+✔ departed-over-future-forecast (0.138625ms)
+✔ completed-over-cancellation (0.095541ms)
+✔ different-delhi-terminal (0.081791ms)
+✔ midnight-exactly-reachable (0.128875ms)
+✔ no-eligible-backup (0.225417ms)
+✔ fresh-verified-first (0.176084ms)
+✔ candidate-specific-walk (0.135916ms)
+✔ stale-backup-excluded (0.141292ms)
+✔ persistent replay retains late input and reconstructs knowledge at ingestion time (5.879084ms)
+✔ equal source times use correction revision then event ID independently of load order (0.278667ms)
+✔ duplicates retain first receipt; conflicting event ID is rejected without replacing the report (0.246875ms)
+✔ call identity isolates stop, station, leg and service date (0.074625ms)
+✔ later confirmed running correction clears cancellation only after receipt (0.186208ms)
+✔ invalid or physically impossible times produce verification (0.310125ms)
+✔ actual departure remains authoritative after later forecasts and expiry (0.069958ms)
+✔ invalid allowance cannot yield a comfortable decision (0.130959ms)
+✔ eligible ties use stable dated call identity; train changes are scoped (0.168042ms)
+✔ different boarding status and terminal monitoring precede stale estimates (0.0915ms)
+✔ full instants and per-leg evidence match the hand-authored example (0.13125ms)
+✔ empty shortlist and stale evidence require enquiry; a negative gap is actionable (0.206834ms)
+✔ malformed evidence cannot enter the restored history as a fresh forecast (0.090375ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 88.33675

@@ -1,0 +1,71 @@
+
+> fog-mode@0.1.0 test
+> npm run build && node --test dist/tests/*.test.js
+
+
+> fog-mode@0.1.0 build
+> tsc -p tsconfig.json
+
+✔ eight-minute-gap (1.792375ms)
+✔ lower-bound (0.241708ms)
+✔ upper-bound (0.197709ms)
+✔ onward-delayed-only (0.158917ms)
+✔ extra-five (0.200584ms)
+✔ unknown-platform (0.159666ms)
+✔ just-before-expiry (0.173958ms)
+✔ at-expiry (0.128041ms)
+✔ just-after-expiry (0.123917ms)
+✔ missing-inbound (0.148875ms)
+✔ cancelled-over-old-forecast (0.167209ms)
+✔ departed-unknown-boarding (0.12925ms)
+✔ departed-still-inbound (0.158708ms)
+✔ departed-over-future-forecast (0.153792ms)
+✔ completed-over-cancellation (0.097ms)
+✔ different-delhi-terminal (0.082833ms)
+✔ midnight-exactly-reachable (0.136125ms)
+✔ no-eligible-backup (0.231125ms)
+✔ fresh-verified-first (0.182625ms)
+✔ candidate-specific-walk (0.146583ms)
+✔ stale-backup-excluded (0.156167ms)
+✔ persistent replay retains late input and reconstructs knowledge at ingestion time (6.391458ms)
+✔ equal source times use correction revision then event ID independently of load order (0.287625ms)
+✔ duplicates retain first receipt; conflicting event ID is rejected without replacing the report (0.234333ms)
+✔ call identity isolates stop, station, leg and service date (0.069166ms)
+✔ later confirmed running correction clears cancellation only after receipt (0.167375ms)
+✔ invalid or physically impossible times produce verification (0.306417ms)
+✔ actual departure remains authoritative after later forecasts and expiry (0.074834ms)
+✔ invalid allowance cannot yield a comfortable decision (0.129ms)
+✔ eligible ties use stable dated call identity; train changes are scoped (0.175209ms)
+✔ different boarding status and terminal monitoring precede stale estimates (0.103416ms)
+✔ full instants and per-leg evidence match the hand-authored example (0.132875ms)
+✔ empty shortlist and stale evidence require enquiry; a negative gap is actionable (0.209458ms)
+✔ malformed evidence cannot enter the restored history as a fresh forecast (0.093625ms)
+(node:74002) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ manual API derives NDLS, rejects mismatched terminals, dates, destinations and injected fields (3.299542ms)
+✔ switch follows the offered dated service, supersedes pending warning and permits returning to original (4.193083ms)
+✔ two sessions: close A with pending warning, replay and dispatch, B continues through recovery (5.076084ms)
+✔ board confirmation is terminal, outcomes and rendered exposures require distinct owner operations (3.949667ms)
+✔ late input remains in history; a silent feed expires exactly at ten simulated minutes (3.416083ms)
+✔ concurrent observation copies coalesce; changed backup creates one replacement alert (2.096833ms)
+✔ known rejection retries the same key; ambiguous acceptance can duplicate provider delivery (1.976541ms)
+✔ an expired worker finishing after its replacement cannot overwrite its receipt (1.088292ms)
+✔ worker rechecks consent after preflight; accepted in-flight send cannot reopen completed trip (1.840709ms)
+✔ bounded scheduler page advances beyond its first sixteen active journeys (4.217083ms)
+✔ a retimed named backup revises the card and pending alert; evidence-only updates stay quiet (1.935125ms)
+✔ Stage 3 completed replay stays frozen until explicit resume and then expires (3.152458ms)
+(node:74003) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ two concurrent scheduled deliveries commit one warning and one worker claims it (3.571167ms)
+✔ stale slots, superseded outbox and reset cannot reinstate an obsolete warning (1.62525ms)
+✔ opt-out evaluates the same decisions and never enqueues (1.011209ms)
+✔ indeterminate publish retains lease and retries same key after expiry (1.487333ms)
+✔ only the owning browser session can read the card or opt in (0.998084ms)
+ℹ tests 51
+ℹ suites 0
+ℹ pass 51
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 95.218084

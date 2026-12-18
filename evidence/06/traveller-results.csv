@@ -1,0 +1,11 @@
+person,period,workflow,case,status,final_words,action_correct,backup_train_time_correct,seats_understood,booking_understood,cancellation_error,elapsed_s,time_to_correct_s,lookups,post_task_booking_answer,missing_reason
+P01,1,Fog,A,,,,,,,,,,,,
+P01,2,Manual,B,,,,,,,,,,,,
+P02,1,Manual,A,,,,,,,,,,,,
+P02,2,Fog,B,,,,,,,,,,,,
+P03,1,Fog,B,,,,,,,,,,,,
+P03,2,Manual,A,,,,,,,,,,,,
+P04,1,Manual,B,,,,,,,,,,,,
+P04,2,Fog,A,,,,,,,,,,,,
+P05,1,Fog,A,,,,,,,,,,,,
+P05,2,Manual,B,,,,,,,,,,,,

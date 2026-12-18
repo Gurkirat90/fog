@@ -1,0 +1,58 @@
+{
+  "id": "7fdad055-89f8-47af-8c8a-d64fdb057f35",
+  "readings": [
+    {
+      "clock": "18:10",
+      "action": "Keep the original plan",
+      "versionText": "Decision v1 · A1+B1",
+      "ages": [
+        "Report age 0 min",
+        "Report age 0 min"
+      ],
+      "times": [
+        "18:12",
+        "18:40"
+      ]
+    },
+    {
+      "clock": "18:11",
+      "action": "Prepare the backup now",
+      "versionText": "Decision v2 · A2",
+      "ages": [
+        "Report age 0 min",
+        "Report age 1 min"
+      ],
+      "times": [
+        "18:32",
+        "18:40"
+      ]
+    },
+    {
+      "clock": "18:12",
+      "action": "Prepare the backup now",
+      "versionText": "Decision v2 · A2",
+      "ages": [
+        "Report age 1 min",
+        "Report age 2 min"
+      ],
+      "times": [
+        "18:32",
+        "18:40"
+      ]
+    },
+    {
+      "clock": "18:13",
+      "action": "Keep the original plan",
+      "versionText": "Decision v3 · B2",
+      "ages": [
+        "Report age 2 min",
+        "Report age 0 min"
+      ],
+      "times": [
+        "18:32",
+        "19:00"
+      ]
+    }
+  ],
+  "reload": "Replay complete"
+}
