@@ -38,6 +38,8 @@ export interface Journey {
   exposures?: {version: number; renderedAt: string}[];
   step: number;
   lastTick: number;
+  live?: boolean;
+  candidates?: StationCall[];
   history: Observation[];
   decision: Decision;
   trace: { event: string; invocation: string; version: number; asOf: string; assessment?: Decision; tripSettings?: Trip }[];
@@ -56,15 +58,21 @@ export function hasWork(row: Journey) {
 export function settings(row: Journey): Trip {
   return row.settings ?? {...trip, id:row.id};
 }
-export function baseline(id: string, ownerHash: string, now: number, run = 1, original = trip.onward): Journey {
-  const log = new ObservationLog([events.A1, events.B1]);
-  const configured = {...trip, id, onward:original, destination:original.destination};
-  const decision = evaluate({trip:configured, history:log, candidates:departures, asOf:at('18:10')});
+export interface Seed {configured: Omit<Trip,'id'>; candidates: StationCall[]; history: Observation[]; asOf: string}
+export function baseline(id: string, ownerHash: string, now: number, run = 1, original = trip.onward, seed?: Seed): Journey {
+  const log = new ObservationLog(seed?.history ?? [events.A1, events.B1]);
+  const configured = seed ? {...seed.configured, id} : {...trip, id, onward:original, destination:original.destination};
+  const candidates = seed?.candidates ?? departures;
+  const asOf = seed?.asOf ?? at('18:10');
+  const decision = evaluate({trip:configured, history:log, candidates, asOf});
+  const event = seed ? 'loko-seed' : 'A1+B1';
   return {id, ownerHash, rev: 1, expires: Math.floor(now / 1000) + 86400, run,
-    settings:configured, original, preferenceVersion:1, clockActive:false, lastEvent:'A1+B1', outcome:null, exposures:[],
+    settings:configured, original, preferenceVersion:1, clockActive:false, lastEvent:event, outcome:null, exposures:[],
+    ...(seed && {live:true, candidates}),
     phase: 'ready', enrolled: false, step: 0, lastTick: now, history: log.records(), decision,
-    trace: [{event: 'A1+B1', invocation: 'sample', version: 1, asOf: decision.assessedAt, assessment: decision, tripSettings:configured}], outbox: []};
+    trace: [{event, invocation: 'sample', version: 1, asOf: decision.assessedAt, assessment: decision, tripSettings:configured}], outbox: []};
 }
+export function candidatesOf(row: Journey): StationCall[] { return row.candidates ?? departures; }
 export async function modify(store: Store, id: string, mutate: (row: Journey) => boolean) {
   for (let attempt = 0; attempt < 6; attempt++) {
     const row = await store.get(id);
@@ -78,7 +86,9 @@ export async function modify(store: Store, id: string, mutate: (row: Journey) =>
 }
 export async function reset(store: Store, id: string) {
   return modify(store, id, row => {
-    Object.assign(row, baseline(id, row.ownerHash, Date.now(), row.run + 1, row.original));
+    // Live rows reseed from their stored calls; the poller refills observations within a minute.
+    const seed: Seed | undefined = row.live ? {configured: settings(row), candidates: row.candidates ?? [], history: [], asOf: new Date().toISOString()} : undefined;
+    Object.assign(row, baseline(id, row.ownerHash, Date.now(), row.run + 1, row.original, seed));
     return true;
   });
 }
@@ -86,7 +96,7 @@ export function view(row: Journey, channel: string) {
   const earlier = row.trace.filter(t => t.assessment && t.version < row.decision.version).at(-1)?.assessment;
   return {firstInstant:row.trace[0]!.asOf, expiresAt:row.expires * 1000,
     previous:earlier ? {action:earlier.action, gapMinutes:earlier.gapMinutes, changedAt:earlier.changedAt} : null,
-    id: row.id, run: row.run, enrolled: row.enrolled, phase: row.phase, channel,
+    id: row.id, run: row.run, enrolled: row.enrolled, phase: row.phase, channel, live: row.live ?? false,
     canResume:row.phase === 'finished' && row.clockActive === undefined,
     original:row.original ?? trip.onward, monitored:settings(row).onward, extraMinutes:settings(row).extraMinutes,
     preferenceVersion:row.preferenceVersion ?? 1,
@@ -116,7 +126,7 @@ export function assess(row: Journey, asOf: string, event: string, invocation: st
                        notify: boolean, targetChanged = false) {
   const previous = row.decision;
   const decision = evaluate({
-    trip:settings(row), history:new ObservationLog(row.history), candidates:departures, asOf,
+    trip:settings(row), history:new ObservationLog(row.history), candidates:candidatesOf(row), asOf,
     previous:targetChanged ? {...previous, actionKey:''} : previous
   });
   row.decision = decision;
@@ -149,6 +159,7 @@ export function applyBatch(row: Journey, records: readonly Observation[], asOf: 
 
 export async function advance(store: Store, id: string, slot: number, invocation: string) {
   return modify(store, id, row => {
+    if (row.live) return false;
     const followingClock = row.phase === 'finished' && row.clockActive;
     if ((!followingClock && row.phase !== 'running') || slot <= row.lastTick) return false;
     const step = replaySteps[row.step + 1];

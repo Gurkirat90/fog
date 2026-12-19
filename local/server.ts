@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
 import { route } from '../app/http.js';
 import { deliver, scheduled } from '../app/journey.js';
+import { pollLive } from '../app/loko.js';
 import { LocalStore } from './store.js';
 
 const store = new LocalStore();
@@ -22,6 +23,21 @@ setInterval(async () => {
   } catch { console.error('Local scheduler failed; eligible work will retry'); }
   finally { busy = false; }
 }, cadence);
+const lokoCadence = Number(process.env.FOG_LOKO_POLL_MS ?? 60000);
+if (!Number.isFinite(lokoCadence) || lokoCadence < 10000) throw new Error('Invalid Loko poll interval');
+const publish = async (id: string) => deliver(store, id, async alert => {
+  const publication = 'local-' + randomUUID();
+  store.db.prepare('INSERT INTO inbox VALUES(?,?)').run(publication, JSON.stringify(alert));
+  return publication;
+});
+let lokoBusy = false;
+setInterval(async () => {
+  if (lokoBusy || store.db.prepare('SELECT paused FROM scheduler LIMIT 1').get()?.paused) return;
+  lokoBusy = true;
+  try { await pollLive(store, publish); }
+  catch { console.error('Loko poll failed; eligible work will retry'); }
+  finally { lokoBusy = false; }
+}, lokoCadence);
 const server=createServer(async (req,res) => {
   try {
     const chunks: Buffer[] = [];

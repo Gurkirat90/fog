@@ -2,8 +2,8 @@ import { evaluate } from '../domain/decision.js';
 import { ObservationLog } from '../domain/history.js';
 import { millis } from '../domain/model.js';
 import { trip } from '../fixtures/ndls.js';
-import { ApiError, conflict, departures, fields, invalid } from './catalog.js';
-import type { Journey } from './journey.js';
+import { ApiError, conflict, fields, invalid } from './catalog.js';
+import { candidatesOf, type Journey } from './journey.js';
 
 export function preview(row: Journey, body: unknown) {
   const {tripId,run,asOf,extraMinutes} = fields(body,['tripId','run','asOf','extraMinutes']);
@@ -23,5 +23,5 @@ export function preview(row: Journey, body: unknown) {
       bookedOnward:row.original ?? trip.onward,ended:prior.action === 'Journey complete',
       boarding:prior.action === 'Did you board?' ? 'unknown' as const : 'still-inbound' as const};
   return evaluate({trip:{...configuration,extraMinutes}, history:new ObservationLog(row.history),
-    candidates:departures, asOf});
+    candidates:candidatesOf(row), asOf});
 }

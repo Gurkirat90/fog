@@ -28,13 +28,15 @@ export const departures: StationCall[] = [
   {...onward, train:'E', station:'DLI'}
 ];
 export function itinerary(input: unknown) {
-  const data = fields(input,['inbound','onward','destination']);
+  const data = fields(input,['inbound','onward','destination','connect']);
   const a = serviceRef(data.inbound);
   const b = serviceRef(data.onward);
   if (typeof data.destination !== 'string' || !data.destination.trim()) invalid('Provide the destination');
   const connection = departures.find(c => sameService(c,b));
   if (!sameService(inbound,a) || !connection)
     throw new ApiError(422,'unsupported_service','No matching dated services in the synthetic timetable');
+  if (data.connect !== undefined && (typeof data.connect !== 'string' || data.connect.trim().toUpperCase() !== inbound.station))
+    throw new ApiError(422,'unsupported_service','Connecting station is not in the synthetic timetable');
   if (connection.station !== inbound.station)
     throw new ApiError(422,'station_mismatch', 'Inbound arrives at ' + inbound.station + ' but onward departs ' + connection.station);
   if (connection.destination !== data.destination.trim().toUpperCase())

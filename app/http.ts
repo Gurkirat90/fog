@@ -3,7 +3,8 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { trip } from '../fixtures/ndls.js';
 import { sameService } from '../domain/model.js';
-import { ApiError, conflict, fields, invalid, itinerary } from './catalog.js';
+import { ApiError, conflict, fields, invalid, itinerary, serviceRef } from './catalog.js';
+import { resolveLiveTrip } from './loko.js';
 import { preview } from './preview.js';
 import { commands, passengerChange } from './lifecycle.js';
 import { baseline, modify, view, type Store } from './journey.js';
@@ -45,14 +46,26 @@ async function handle(req: Request, store: Store, webDir: string, secure: boolea
   }
   if (req.method === 'POST' && (req.path === '/api/sample' || req.path === '/api/trips')) {
     const manual = req.path === '/api/trips';
-    const original = manual ? itinerary(body) : trip.onward;
+    let seed: Awaited<ReturnType<typeof resolveLiveTrip>> | undefined;
+    let original = trip.onward;
+    if (manual) {
+      try { original = itinerary(body); }
+      catch (err) {
+        if (!(err instanceof ApiError) || err.code !== 'unsupported_service') throw err;
+        const data = fields(body,['inbound','onward','destination','connect']);
+        const a = serviceRef(data.inbound), b = serviceRef(data.onward);
+        if (!/^\d{5}$/.test(a.train) || !/^\d{5}$/.test(b.train) || typeof data.destination !== 'string' || !data.destination.trim()) throw err;
+        seed = await resolveLiveTrip({inboundTrain:a.train, inboundDate:a.serviceDate, onwardTrain:b.train, onwardDate:b.serviceDate, destination:data.destination, station:typeof data.connect==='string' && data.connect.trim() ? data.connect.trim().toUpperCase() : undefined});
+        original = seed.configured.onward;
+      }
+    }
     if (!manual) fields(body,[]);
     if (row && row.phase !== 'closed') {
       if (manual && !sameService(row.original ?? trip.onward,original)) conflict('End the current journey first');
       return json(200, view(row, channel));
     }
     const secret = randomBytes(32).toString('hex');
-    const fresh = baseline(randomUUID(), digest(secret), Date.now(), 1, original);
+    const fresh = baseline(randomUUID(), digest(secret), Date.now(), 1, original, seed);
     if (!await store.put(fresh, 0)) throw new Error('Sample creation conflict');
     const owner = 'fog=' + fresh.id + '.' + secret + '; Path=/; HttpOnly; SameSite=Strict; Max-Age=86400' + (secure ? '; Secure' : '');
     return {...json(201,view(fresh,channel),{'Set-Cookie':owner}),multiValueHeaders:{

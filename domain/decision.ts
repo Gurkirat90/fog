@@ -41,7 +41,7 @@ function allowanceFor(a: Evidence, b: Evidence, extra: number) {
     station: a.call.station, platforms: [a.platform, b.platform], extraMinutes: extra,
     min: 12 + extra, max: (unknown ? 24 : 18) + extra,
     assumption: unknown ? 'Estimated station default' : 'Estimated known platform transfer',
-    version: 'NDLS-demo-v1'
+    version: 'transfer-v1'
   };
 }
 type Allowance = NonNullable<ReturnType<typeof allowanceFor>>;
@@ -147,11 +147,11 @@ export function evaluate({trip, history, candidates, asOf, previous}: DecisionIn
     action = 'Journey complete';
     reason = trip.ended ? 'Passenger ended monitoring' : 'Passenger confirmed boarding';
   } else if (!validCall(trip.inbound) || !validCall(trip.onward) ||
-      trip.inbound.station !== 'NDLS' || trip.onward.station !== trip.inbound.station ||
+      trip.inbound.station !== trip.onward.station ||
       trip.inbound.leg !== 'arrival' || trip.onward.leg !== 'departure' ||
       sameService(trip.inbound, trip.onward) || trip.onward.destination !== trip.destination) {
     action = 'Correct the journey';
-    reason = 'Choose two distinct dated services connecting at NDLS to the requested destination';
+    reason = 'Choose two distinct dated services connecting at the same station to the requested destination';
   } else if (b.change?.report.change === 'cancelled' || (departed(b) && trip.boarding === 'still-inbound')) {
     action = 'Check a later service';
     reason = b.change?.report.change === 'cancelled' ? 'Onward cancellation confirmed' : 'Onward departure confirmed while still inbound';
