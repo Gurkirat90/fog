@@ -1,13 +1,20 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "module": "NodeNext",
+    "module": "ESNext",
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "noEmitOnError": true,
     "rootDir": ".",
+    "baseUrl": ".",
+    "paths": {
+      "@/*": [
+        "web/*"
+      ]
+    },
     "outDir": "dist",
-    "jsx": "react-jsx"
+    "jsx": "react-jsx",
+    "moduleResolution": "bundler"
   },
   "include": [
     "domain",
