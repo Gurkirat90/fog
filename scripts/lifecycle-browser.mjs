@@ -20,7 +20,7 @@ try {
   await page.getByText(/Allow 17–23 min/).waitFor();
   await page.getByRole('button',{name:'Start replay'}).click();
   await page.getByRole('heading',{name:'Prepare the backup now'}).waitFor();
-  await page.getByText('Backup details',{exact:true}).click();
+  await page.getByText('Train details and booking links',{exact:true}).click();
   await page.getByRole('button',{name:'Monitor backup C'}).click();
   await page.getByRole('heading',{name:'Verify the named train'}).waitFor();
   await page.getByText('Train C · Platform 2').waitFor();

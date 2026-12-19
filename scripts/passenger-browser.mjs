@@ -78,7 +78,7 @@ try {
     assert.ok(contrast>=4.5,'visible warning card text contrast '+contrast);
     assert.equal(await page.locator('.departure-point').evaluate(el=>getComputedStyle(el).transitionDuration),'0s');
     if(mobile)await shot('phone-warning');
-    await page.getByText('Backup details',{exact:true}).click();
+    await page.getByText('Train details and booking links',{exact:true}).click();
     await text('NDLS → DEMO-EAST');await text('2026-12-18');
     assert.match(await page.locator('.backup').innerText(),/Seat availability unknown/);
     assert.equal(await page.getByRole('link',{name:/Open IRCTC booking/}).getAttribute('href'),'https://www.irctc.co.in/');
@@ -98,7 +98,7 @@ try {
     await scrub.press('Home');await scrub.press('ArrowRight');
     await heading('Prepare the backup now');await text('9–15 minutes short of the transfer allowance.');
     assert.deepEqual(await page.locator('.time').allTextContents(),['18:32','18:40']);
-    assert.equal(await scrub.getAttribute('aria-valuetext'),'18:11 IST');
+    assert.equal(await scrub.getAttribute('aria-valuenow'),String(Date.parse('2026-12-18T18:11:00+05:30')));
     assert.equal(await page.evaluate(()=>document.activeElement.id),'scrub');
     const beforePoll=await page.locator('[role=status]').allTextContents();
     await page.waitForResponse(r=>r.url().endsWith('/api/card'));
@@ -110,9 +110,9 @@ try {
     assert.deepEqual(await db.get(id),before);
     await open();
     for(let n=0;n<5;n++)await extra.press('ArrowRight');
-    assert.equal(await extra.inputValue(),'5');
-    await page.getByRole('checkbox').check();
-    assert.equal(await page.getByRole('checkbox').isChecked(),true);
+    assert.equal(await extra.getAttribute('aria-valuenow'),'5');
+    await page.getByRole('checkbox').click();
+    assert.equal(await page.getByRole('checkbox').getAttribute('aria-checked'),'true');
     await button('Use this allowance').click();await button('Explore time and walking allowance').waitFor();
     assert.equal((await card()).extraMinutes,5);
     assert.equal(await page.locator('.summary').innerText(),'28 min to change · Allow 17–23 min');
@@ -149,7 +149,7 @@ try {
       {...prediction('A-absent',inbound,'18:32','18:27'),report:{...events.A2.report,time:null,platform:null}}]);
     await heading('Verify the named train');await text('Train A · Platform unknown');await text('invalid or missing time');
     await page.getByText('Manage journey',{exact:true}).click();await button('End monitoring').click();
-    await heading('Journey complete');await page.getByLabel('Transfer duration (optional)').selectOption('12-18');
+    await heading('Journey complete');await page.getByLabel('Transfer duration (optional)').click();await page.getByRole('option',{name:'12–18 minutes'}).click();
     await button('Unknown').click();await text('Reported outcome · unknown');assert.equal((await card()).outcome.durationBand,'12-18');
     await button('New sample journey').click();await heading('Keep the original plan');
     await open();

@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste · metro.coolhead.in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --canvas: #e9e9ec; --canvas-ink: #6e6e73; }
+  :root {
+    --taste-ground: #f4f0e8;
+    --taste-panel: #ffffff;
+    --taste-tile: #f5f5f4;
+    --taste-ink: #0a0a0a;
+    --taste-ink-soft: #737373;
+    --taste-line: #e5e5e5;
+    --taste-accent: #d12b2b;
+    --taste-green: #009b50;
+    --taste-sans: "Nunito", system-ui, sans-serif;
+    --taste-radius: 8px;
+    --taste-ease: ease;
+  }
+</style>
+<script src="canvas.js"></script>
+</head>
+<body>
+<!--
+TASTE · metro.coolhead.in (Delhi Metro route planner)
+Source:   https://metro.coolhead.in/ · captured 2026-12-18 · source.png is the reference: not committed, remove it before sharing
+Feels:    warm, rounded and calm; a cream map with one red line, white pill controls, almost no chrome
+Rules:    - Ground #f4f0e8, panels #ffffff, tiles #f5f5f4; ink #0a0a0a, secondary text #737373, hairline #e5e5e5
+          - Red #d12b2b only for the route line, caps labels, selected states; green #009b50 only for play/selected pills
+          - Rounded sans: body 14/20 at 400, headings 20/28 at 600, caps labels 12-14px; radius 8px panels/tiles, 999px pills
+          - Spacing on an 8px grid: 8/12/16/20/24 gaps; border 1px #e5e5e5; shadow 0 10px 15px -3px rgb(0 0 0/.1)
+          - Motion is colour only: background/color and map fill/stroke at 180ms ease; nothing moves position
+Swaps:    Hiragino Maru Gothic ProN → Nunito (rounded open sans; the source face ships with macOS only)
+Avoid:    sharp corners on controls, panel fills darker than #f5f5f4 tiles, weights above 800, accents besides red/green
+-->
+
+<template id="source" data-name="Source · metro.coolhead.in first screen" data-w="720">
+  <style>:host{display:block;background:var(--taste-ground);font-family:var(--taste-sans)}</style>
+  <img src="source.png" alt="Reference screenshot of the source site" style="display:block;width:100%;height:auto">
+</template>
+
+<template id="palette" data-name="Palette · cream ground, ink, line red" data-w="640">
+  <style>
+    :host{display:block;background:var(--taste-ground);color:var(--taste-ink);font:13px/18px var(--taste-sans)}
+    .wrap{padding:28px}
+    .strip{display:flex;height:110px;border-radius:8px;overflow:hidden;outline:1px solid var(--taste-line)}
+    .keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:14px 16px;margin-top:20px}
+    .keys i{display:block;width:14px;height:14px;border-radius:4px;margin-bottom:8px;outline:1px solid var(--taste-line)}
+    .role{color:var(--taste-ink-soft)}
+  </style>
+  <div class="wrap">
+    <div class="strip">
+      <div style="flex:52;background:#f4f0e8"></div><div style="flex:24;background:#ffffff"></div><div style="flex:10;background:#f5f5f4"></div><div style="flex:9;background:#0a0a0a"></div><div style="flex:3;background:#d12b2b"></div><div style="flex:2;background:#009b50"></div>
+    </div>
+    <div class="keys">
+      <div><i style="background:#f4f0e8"></i>#f4f0e8<div class="role">ground · page &amp; map, ~52%</div></div>
+      <div><i style="background:#ffffff"></i>#ffffff<div class="role">panel · cards &amp; inputs, ~24%</div></div>
+      <div><i style="background:#f5f5f4"></i>#f5f5f4<div class="role">tile · stat tiles, ~10%</div></div>
+      <div><i style="background:#0a0a0a"></i>#0a0a0a<div class="role">ink · text, inputs borders</div></div>
+      <div><i style="background:#737373"></i>#737373<div class="role">ink-soft · secondary text</div></div>
+      <div><i style="background:#e5e5e5"></i>#e5e5e5<div class="role">line · hairlines 1px</div></div>
+      <div><i style="background:#d12b2b"></i>#d12b2b<div class="role">accent · route line, caps labels</div></div>
+      <div><i style="background:#009b50"></i>#009b50<div class="role">green · play &amp; selected pills</div></div>
+    </div>
+  </div>
+</template>
+
+<template id="fonts" data-name="Fonts · rounded sans, 400 to 800" data-w="560">
+  <style>
+    :host{display:block;background:var(--taste-ground);color:var(--taste-ink);font-family:var(--taste-sans)}
+    .card{padding:28px;display:grid;grid-template-columns:auto 1fr;gap:6px 28px;align-items:end}
+    .aa{font-size:110px;line-height:.8;letter-spacing:-.02em;font-weight:800}
+    .set{font-size:15px;line-height:22px;color:var(--taste-ink-soft);word-break:break-all}
+    .weights{grid-column:1/-1;margin-top:20px;border-top:1px solid var(--taste-line)}
+    .weights div{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--taste-line);font-size:21px}
+    .weights span{font-size:12px;color:var(--taste-ink-soft)}
+    .name{grid-column:1/-1;margin-top:12px;font-size:13px;color:var(--taste-ink-soft)}
+  </style>
+  <div class="card">
+    <div class="aa">Aa</div>
+    <div class="set">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 ₹−·</div>
+    <div class="weights">
+      <div style="font-weight:400">Station timeline <span>400 · body, station labels</span></div>
+      <div style="font-weight:500">From station <span>500 · input text</span></div>
+      <div style="font-weight:600">Choose a route <span>600 · headings, links</span></div>
+      <div style="font-weight:800">Origin station <span>800 · map origin label</span></div>
+    </div>
+    <p class="name">Hiragino Maru Gothic ProN — swapped to Nunito (rounded, open licence); same weights in use.</p>
+  </div>
+</template>
+
+<template id="type-scale" data-name="Type scale · every style in use" data-w="640">
+  <style>
+    :host{display:block;background:var(--taste-panel);color:var(--taste-ink);font-family:var(--taste-sans)}
+    .wrap{padding:28px;display:grid;gap:18px}
+    .row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-bottom:1px solid var(--taste-line);padding-bottom:12px}
+    .meta{font-size:12px;color:var(--taste-ink-soft);white-space:nowrap}
+    .caps{color:var(--taste-accent);font-weight:600;font-size:14px;text-transform:uppercase}
+    .h{font-size:20px;line-height:28px;font-weight:600}
+    .body{font-size:14px;line-height:20px;color:var(--taste-ink-soft)}
+    .small{font-size:12px;line-height:16px;color:var(--taste-ink-soft)}
+    .toggle{font-size:13px;line-height:13px;font-weight:700}
+    .map{font-size:16px;font-weight:500}
+  </style>
+  <div class="wrap">
+    <div class="row"><p class="caps">Route planner</p><span class="meta">caps label · 600 · 14/20 · ls 0</span></div>
+    <div class="row"><p class="h">Plan with the station timeline</p><span class="meta">heading · 600 · 20/28</span></div>
+    <div class="row"><p class="body">Pick a starting station, then a destination.</p><span class="meta">body · 400 · 14/20</span></div>
+    <div class="row"><p class="map">Kashmere Gate</p><span class="meta">map label · 500 · 16/24</span></div>
+    <div class="row"><p class="toggle">Smooth</p><span class="meta">toggle label · 700 · 13/13</span></div>
+    <div class="row"><p class="small">Fare · stops · travel time</p><span class="meta">small/meta · 500 · 12/16</span></div>
+  </div>
+</template>
+
+<template id="signature" data-name="Signature · route line across the cream map" data-w="920" data-h="430">
+  <style>
+    :host{display:block;background:var(--taste-ground);font-family:var(--taste-sans);height:100%}
+    svg{display:block;width:100%;height:100%}
+    .st{font-size:17px;font-weight:500;fill:var(--taste-ink)}
+    .stb{font-size:17px;font-weight:800;fill:var(--taste-ink)}
+    line,circle{transition:fill .18s ease,stroke .18s ease,opacity .18s ease}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+  </style>
+  <svg viewBox="0 0 880 430" preserveAspectRatio="xMidYMid meet" aria-label="Drawn route line with stations">
+    <line x1="70" y1="370" x2="880" y2="60" stroke="var(--taste-accent)" stroke-width="13" stroke-linecap="round"/>
+    <circle cx="300" cy="282" r="52" fill="var(--taste-accent)" opacity=".16"/>
+    <circle cx="300" cy="282" r="27" fill="var(--taste-accent)" stroke="#fff" stroke-width="8"/>
+    <text x="262" y="290" text-anchor="end" class="stb">Origin terminus</text>
+    <circle cx="392" cy="247" r="15" fill="#fff" stroke="var(--taste-accent)" stroke-width="6"/>
+    <text x="368" y="252" text-anchor="end" class="st">Second station</text>
+    <circle cx="512" cy="201" r="15" fill="#fff" stroke="var(--taste-accent)" stroke-width="6"/>
+    <text x="488" y="206" text-anchor="end" class="st">Third station</text>
+    <circle cx="640" cy="152" r="15" fill="#fff" stroke="var(--taste-accent)" stroke-width="6"/>
+    <text x="616" y="157" text-anchor="end" class="st">Fourth station</text>
+  </svg>
+</template>
+
+<template id="controls" data-name="Controls · pill inputs, play, toggle, segmented" data-w="640">
+  <style>
+    :host{display:block;background:var(--taste-panel);color:var(--taste-ink);font-family:var(--taste-sans)}
+    .wrap{padding:28px;display:grid;gap:16px}
+    .inputs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    input{font:500 16px/24px var(--taste-sans);color:var(--taste-ink);height:52px;border:1px solid var(--taste-ink);border-radius:999px;padding:0 20px;background:#fff;transition:border-color .18s ease, box-shadow .18s ease}
+    input::placeholder{color:var(--taste-ink-soft)}
+    input:focus{outline:none;border-color:var(--taste-ink);box-shadow:0 0 0 3px #f6d3d8}
+    input:hover{border-color:#3f3f46}
+    .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+    .play{width:52px;height:52px;border-radius:50%;border:0;background:var(--taste-green);color:#fff;font-size:18px;cursor:pointer;transition:transform .18s ease, background-color .18s ease}
+    .play:hover{background:#007f42} .play:active{transform:scale(.96)}
+    .toggle{display:inline-flex;align-items:center;gap:14px;height:52px;padding:0 8px 0 22px;border-radius:999px;border:0;background:var(--taste-ink);color:#fff;font:700 13px var(--taste-sans);cursor:pointer;transition:background-color .18s ease}
+    .toggle i{width:38px;height:38px;border-radius:50%;background:#fff;display:block}
+    .seg{display:inline-flex;align-items:center;gap:2px;height:52px;padding:4px;border:1px solid var(--taste-line);border-radius:999px;background:#fff}
+    .seg button{border:0;background:transparent;color:var(--taste-ink);font:700 13px var(--taste-sans);height:42px;min-width:52px;border-radius:999px;cursor:pointer;transition:background-color .18s ease,color .18s ease}
+    .seg button[aria-pressed="true"]{background:var(--taste-green);color:#fff}
+    .round{width:52px;height:52px;border-radius:50%;border:1px solid var(--taste-line);background:#fff;color:var(--taste-ink);font-size:17px;cursor:pointer;transition:border-color .18s ease,background-color .18s ease}
+    .round:hover{background:var(--taste-tile)}
+    :focus-visible{outline:2px solid var(--taste-accent);outline-offset:2px}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+  </style>
+  <div class="wrap">
+    <p style="color:var(--taste-accent);font-weight:600;font-size:14px;text-transform:uppercase;margin:0">Route planner</p>
+    <div class="inputs">
+      <input type="text" placeholder="From station" aria-label="From station">
+      <input type="text" placeholder="To station" aria-label="To station" value="Central station">
+    </div>
+    <div class="row">
+      <button type="button" class="play" aria-label="Play">▶</button>
+      <button type="button" class="toggle" aria-pressed="true">Smooth <i></i></button>
+      <span class="seg" role="group" aria-label="Speed">
+        <button type="button">1x</button><button type="button" aria-pressed="true">2x</button><button type="button">3x</button>
+      </span>
+      <button type="button" class="round" aria-label="Swap stations">⇅</button>
+      <button type="button" class="round" aria-label="Reset">↺</button>
+    </div>
+  </div>
+</template>
+
+<template id="buttons" data-name="Button · pills in rest, hover, press, disabled" data-w="560">
+  <style>
+    :host{display:block;background:var(--taste-ground);color:var(--taste-ink);font-family:var(--taste-sans)}
+    .wrap{padding:28px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+    button{font:600 14px var(--taste-sans);min-height:44px;padding:0 22px;border-radius:999px;cursor:pointer;border:1px solid var(--taste-ink);background:var(--taste-ink);color:#fff;transition:transform .18s ease,background-color .18s ease,border-color .18s ease}
+    button:hover{background:#262626}
+    button:active{transform:scale(.97)}
+    button.secondary{background:#fff;color:var(--taste-ink);border-color:var(--taste-line)}
+    button.secondary:hover{background:var(--taste-tile);border-color:#d4d4d4}
+    button.green{background:var(--taste-green);border-color:var(--taste-green)}
+    button:disabled{opacity:.45;cursor:default}
+    button:disabled:active{transform:none}
+    :focus-visible{outline:2px solid var(--taste-accent);outline-offset:2px}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+  </style>
+  <div class="wrap">
+    <button type="button">Start journey</button>
+    <button type="button" class="secondary">Save route</button>
+    <button type="button" class="green">▶ Replay</button>
+    <button type="button" disabled>Unavailable</button>
+  </div>
+</template>
+
+<template id="cards" data-name="Card · bordered note and stat tiles" data-w="640">
+  <style>
+    :host{display:block;background:var(--taste-panel);color:var(--taste-ink);font-family:var(--taste-sans)}
+    .wrap{padding:28px;display:grid;gap:16px}
+    .note{border:1px solid var(--taste-line);border-radius:8px;padding:16px 18px;display:grid;gap:4px}
+    .note strong{font-size:14px;font-weight:600}
+    .note span{font-size:14px;color:var(--taste-ink-soft)}
+    .note .star{float:right;color:#f59e0b}
+    .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .tile{background:var(--taste-tile);border-radius:8px;padding:14px 16px;display:grid;gap:8px}
+    .tile small{font-size:12px;font-weight:500;color:var(--taste-ink-soft)}
+    .tile b{font-size:16px;font-weight:600}
+    .hint{background:var(--taste-tile);border-radius:8px;padding:14px 16px;font-size:14px;color:var(--taste-ink-soft)}
+  </style>
+  <div class="wrap">
+    <div class="note"><strong>Favourite routes <span class="star">★</span></strong><span>Saved journeys appear here, newest first.</span></div>
+    <div class="tiles">
+      <div class="tile"><small>Fare</small><b>₹60</b></div>
+      <div class="tile"><small>Stops</small><b>9</b></div>
+      <div class="tile"><small>Time</small><b>24 min</b></div>
+    </div>
+    <p class="hint">Pick a start and destination to see the interchange stations.</p>
+  </div>
+</template>
+
+<template id="toolbar" data-name="Toolbar · vertical map buttons" data-w="240">
+  <style>
+    :host{display:block;background:var(--taste-ground);font-family:var(--taste-sans)}
+    .wrap{padding:20px;display:flex;justify-content:center}
+    .stack{display:grid;gap:8px;background:#fbf9f4;border:1px solid var(--taste-line);border-radius:12px;padding:10px;box-shadow:0 10px 15px -3px rgb(0 0 0/.1)}
+    button{width:44px;height:44px;border-radius:8px;border:0;background:#fff;color:var(--taste-ink);font-size:17px;cursor:pointer;transition:background-color .18s ease,transform .18s ease;box-shadow:0 1px 3px rgb(0 0 0/.1)}
+    button:hover{background:var(--taste-tile)}
+    button:active{transform:scale(.95)}
+    button:first-child{color:var(--taste-ink-soft)}
+    :focus-visible{outline:2px solid var(--taste-accent);outline-offset:2px}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+  </style>
+  <div class="wrap"><div class="stack">
+    <button type="button" aria-label="Play tour">▷</button>
+    <button type="button" aria-label="Zoom in">+</button>
+    <button type="button" aria-label="Zoom out">−</button>
+    <button type="button" aria-label="Centre map">◎</button>
+    <button type="button" aria-label="Undo">↩</button>
+    <button type="button" aria-label="Fullscreen">⛶</button>
+  </div></div>
+</template>
+
+<template id="application" data-name="Application · connection verdict card" data-w="640">
+  <style>
+    :host{display:block;background:var(--taste-ground);color:var(--taste-ink);font-family:var(--taste-sans)}
+    .wrap{padding:24px}
+    .panel{background:#fff;border:1px solid #efe8da;border-radius:8px;box-shadow:0 10px 15px -3px rgb(0 0 0/.1);padding:26px 28px;display:grid;gap:16px}
+    .caps{color:var(--taste-accent);font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin:0}
+    h2{font-size:20px;line-height:28px;font-weight:600;margin:0}
+    .why{font-size:14px;line-height:20px;color:var(--taste-ink-soft);margin:0}
+    .tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+    .tile{background:var(--taste-tile);border-radius:8px;padding:14px 16px;display:grid;gap:2px}
+    .tile small{font-size:12px;font-weight:500;color:var(--taste-ink-soft)}
+    .tile b{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+    .tile.warn b{color:var(--taste-accent)}
+    .cta{justify-self:start;font:600 14px var(--taste-sans);min-height:44px;padding:0 22px;border-radius:999px;border:1px solid var(--taste-ink);background:var(--taste-ink);color:#fff;cursor:pointer;transition:transform .18s ease,background-color .18s ease}
+    .cta:hover{background:#262626} .cta:active{transform:scale(.97)}
+    :focus-visible{outline:2px solid var(--taste-accent);outline-offset:2px}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+  </style>
+  <div class="wrap"><div class="panel">
+    <p class="caps">New Delhi · NDLS</p>
+    <h2>Prepare the backup now</h2>
+    <p class="why">Your first train arrives 8 minutes before the second leaves — less than the 12–18 minutes needed to change platforms.</p>
+    <div class="tiles">
+      <div class="tile"><small>Arrives</small><b>18:32</b></div>
+      <div class="tile warn"><small>Gap</small><b>8 min</b></div>
+      <div class="tile"><small>Departs</small><b>18:40</b></div>
+    </div>
+    <button type="button" class="cta">Monitor the 19:25 backup</button>
+  </div></div>
+</template>
+
+</body>
+</html>
