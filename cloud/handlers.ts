@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { LambdaClient, InvokeCommand } from '@aws-sdk/client-lambda';
 import { SNSClient, ListSubscriptionsByTopicCommand, PublishCommand } from '@aws-sdk/client-sns';
 import { BeforeAcceptance, audit, deliver, reset, scheduled } from '../app/journey.js';
+import { pollLive } from '../app/loko.js';
 import { route } from '../app/http.js';
 import { DynamoStore } from './store.js';
 
@@ -24,10 +25,12 @@ export async function api(e: ApiEvent) {
 export async function clock(e: {scheduledAt:string; execution:string}, ctx: Context) {
   if (!windowOpen()) return;
   console.info(JSON.stringify({scheduledAt:e.scheduledAt, execution:e.execution, invocation:ctx.awsRequestId}));
-  await scheduled(store, Date.parse(e.scheduledAt), ctx.awsRequestId, async id => {
+  const dispatch = async (id: string) => {
     await lambda.send(new InvokeCommand({FunctionName:process.env.WORKER,InvocationType:'Event',
       Payload:Buffer.from(JSON.stringify({id}))}));
-  });
+  };
+  await scheduled(store, Date.parse(e.scheduledAt), ctx.awsRequestId, dispatch);
+  await pollLive(store, dispatch);
 }
 export async function worker(e: {id:string}, ctx: Context) {
   if (!windowOpen()) return;
