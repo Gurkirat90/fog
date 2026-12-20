@@ -39,10 +39,10 @@ try {
     if(mobile)await button('Try a sample journey').tap();
     else {
       await page.getByText('Enter dated services',{exact:true}).click();
-      await page.getByLabel('Onward train',{exact:true}).fill('E');
+      await page.getByLabel('Onward train',{exact:true}).click();await page.getByPlaceholder('Search trains…').fill('E');await page.getByText('Use “E”').click();
       await button('Assess connection').click();
       await text('Inbound arrives at NDLS but onward departs DLI');
-      assert.equal(await page.getByLabel('Onward train',{exact:true}).getAttribute('aria-invalid'),'true');
+      assert.equal(await page.locator('[aria-invalid="true"]').count(),1);
       await button('Use Train B at NDLS').click();await button('Assess connection').click();
     }
     await heading('Keep the original plan');await text('Alerts off');
