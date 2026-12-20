@@ -62,7 +62,7 @@ def main():
         network = ipaddress.IPv4Network(os.environ['FOG_OPERATOR_CIDR'])
         if network.prefixlen != 32:
             raise SystemExit('Set FOG_OPERATOR_CIDR to the operator IPv4 address with /32.')
-        end = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=30)).strftime('%Y-%m-%dT%H:%M:%SZ')
+        end = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=30)).strftime('%Y-%m-%dT%H:%M:%S.000Z')
         subprocess.run(['npm', 'run', 'package:aws'], check=True)
         subprocess.run(['sam', 'deploy', '--template-file', 'template.yaml', '--resolve-s3',
                         '--stack-name', STACK, '--region', region, '--capabilities', 'CAPABILITY_IAM',

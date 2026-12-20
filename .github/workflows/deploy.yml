@@ -1,0 +1,64 @@
+name: Deploy Fog Mode
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'cloud/**'
+      - 'domain/**'
+      - 'fixtures/**'
+      - 'local/**'
+      - 'web/**'
+      - 'template.yaml'
+      - 'ops/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: fog-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION || 'us-east-1' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.14.0'
+          cache: npm
+      - uses: aws-actions/setup-sam@v2
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+      - run: npm ci
+      - run: npm test
+      - run: npm run package:aws
+      - name: Deploy stack
+        run: |
+          END_UTC=$(date -u -d '+30 days' +%Y-%m-%dT%H:%M:%S.000Z)
+          sam deploy \
+            --template-file template.yaml \
+            --resolve-s3 \
+            --stack-name fog-mode-demo \
+            --region "$AWS_REGION" \
+            --capabilities CAPABILITY_IAM \
+            --no-fail-on-empty-changeset \
+            --tags Project=FogModeDemo \
+            --parameter-overrides \
+              OperatorCidr=${{ vars.OPERATOR_CIDR }} \
+              RecipientDigest=${{ secrets.RECIPIENT_DIGEST }} \
+              EndUtc=$END_UTC
+      - name: Show stack outputs
+        run: |
+          aws cloudformation describe-stacks --stack-name fog-mode-demo \
+            --query 'Stacks[0].Outputs[].{Key:OutputKey,Value:OutputValue}' --output table
