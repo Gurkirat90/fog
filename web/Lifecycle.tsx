@@ -7,29 +7,71 @@ import { Input } from './components/ui/input.js';
 import { Label } from './components/ui/label.js';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './components/ui/select.js';
 import { Disclosure } from './Assessment.js';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
+import { Check, ChevronsUpDown } from 'lucide-react';
+import { cn } from '@/lib/utils';
+
+export interface ComboOpt {value:string;label:string}
+export function ComboboxField({id,label,name,value,onChange,load,placeholder}:{
+  id:string;label:string;name:string;value:string;onChange:(v:string)=>void;
+  load:(q:string)=>Promise<ComboOpt[]>;placeholder:string;
+}) {
+  const [open,setOpen] = useState(false);
+  const [query,setQuery] = useState('');
+  const [options,setOptions] = useState<ComboOpt[]>([]);
+  useEffect(()=>{ if (open) setQuery(value); },[open, value]);
+  useEffect(()=>{
+    if (!open) return;
+    const q = query.trim();
+    if (q.length < 2) { setOptions([]); return; }
+    const t = setTimeout(async ()=>{ try { setOptions(await load(q)); } catch { setOptions([]); } },250);
+    return ()=>clearTimeout(t);
+  },[open, query, load]);
+  const pick = (v:string) => { onChange(v); setOpen(false); };
+  return <div className="grid gap-1.5">
+    <Label htmlFor={id}>{label}</Label>
+    <input type="hidden" name={name} value={value}/>
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button type="button" id={id} variant="outline" role="combobox" aria-expanded={open} aria-label={label}
+          className="rounded-full h-11 px-4.5 w-full justify-between font-medium">
+          <span className="truncate">{value || placeholder}</span><ChevronsUpDown className="opacity-50"/>
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
+        <Command shouldFilter={false}>
+          <CommandInput placeholder={placeholder} value={query} onValueChange={setQuery}/>
+          <CommandList>
+            <CommandEmpty>No results.</CommandEmpty>
+            <CommandGroup>
+              {query.trim().length >= 1 && <CommandItem value={'use:'+query} onSelect={()=>pick(query.trim().toUpperCase())}>Use “{query.trim().toUpperCase()}”</CommandItem>}
+              {options.map(o=><CommandItem key={o.value} value={o.value} onSelect={()=>pick(o.value)}>
+                <Check className={cn('mr-2', value===o.value ? 'opacity-100' : 'opacity-0')}/>{o.value}
+                <span className="text-muted-foreground ml-2 truncate">{o.label}</span>
+              </CommandItem>)}
+            </CommandGroup>
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
+  </div>;
+}
+export async function searchStations(q:string): Promise<ComboOpt[]> {
+  const r = await fetch('https://lokox.devh.in/api/v1/search/station?q=' + encodeURIComponent(q.slice(-3)));
+  const d = await r.json();
+  return Array.isArray(d) ? d.filter((o:any)=>o?.code).slice(0,8).map((o:any)=>({value:o.code,label:o.name ?? ''})) : [];
+}
+export async function searchTrains(q:string): Promise<ComboOpt[]> {
+  const r = await fetch('https://lokox.devh.in/api/v1/search/train?q=' + encodeURIComponent(q));
+  const d = await r.json();
+  return Array.isArray(d) ? d.flatMap((o:any)=>Object.entries(o).map(([value,label])=>({value,label:String(label)}))).slice(0,8) : [];
+}
 
 export interface RouteSel {from:string;to:string;connect:string;inTrain:string;outTrain:string}
 export const defaultSel: RouteSel = {from:'',to:'DEMO-EAST',connect:'NDLS',inTrain:'A',outTrain:'B'};
 export function EntryForm({act,busy,sel,onSel}: {act:Act;busy:boolean;sel:RouteSel;onSel:(s:RouteSel)=>void}) {
   const [mismatch,setMismatch] = useState(false);
-  const [options,setOptions] = useState<{code:string;name:string}[]>([]);
-  const onward = useRef<HTMLInputElement>(null);
-  useEffect(()=>{
-    const q = sel.connect && sel.connect!=='NDLS' ? sel.connect : (sel.from || sel.to);
-    if (q.length < 2 || /DEMO/.test(q)) return;
-    const t = setTimeout(async ()=>{
-      try {
-        const r = await fetch('https://lokox.devh.in/api/v1/search/station?q=' + encodeURIComponent(q.slice(-3)));
-        const d = await r.json();
-        if (Array.isArray(d)) setOptions(d.filter((o:any)=>o?.code).slice(0,8));
-      } catch { /* suggestions are a convenience; free text still works */ }
-    },300);
-    return ()=>clearTimeout(t);
-  },[sel.from, sel.to, sel.connect]);
-  const stationInput = (label:string, key:'from'|'to'|'connect') => <div className="grid gap-1.5">
-    <Label htmlFor={key+'-station'}>{label}</Label>
-    <Input id={key+'-station'} name={key==='connect'?'connect':key==='to'?'destination':key} list="station-options" autoComplete="off" className="rounded-full h-11 px-4.5"
-    value={sel[key]} onChange={e=>onSel({...sel,[key]:e.target.value.toUpperCase()})}/></div>;
   return <Disclosure title="Enter dated services">
     <form className="grid sm:grid-cols-2 grid-cols-1 gap-3.5 my-4 mb-1.5 max-w-[34rem]" onSubmit={async e => {
       e.preventDefault();
@@ -37,21 +79,18 @@ export function EntryForm({act,busy,sel,onSel}: {act:Act;busy:boolean;sel:RouteS
       const service = (leg:string) => ({train:data.get(leg),serviceDate:data.get(leg+'Date')});
       const issue = await act('trips',{inbound:service('inbound'),onward:service('onward'),destination:data.get('destination'),connect:data.get('connect')});
       setMismatch(issue?.code === 'station_mismatch');
-      if (issue?.code === 'station_mismatch') onward.current?.focus();
+      if (issue?.code === 'station_mismatch') document.getElementById('onward-train')?.focus();
     }}>
       <p className="sm:col-span-2 text-muted-foreground text-[.92rem]">Synthetic demo: Train A connects to B at NDLS for DEMO-EAST, 18 December 2026. For real trains, pick any connecting station and enter 5-digit train numbers — live status comes from Loko, and the map follows your selection.</p>
-      {stationInput('From station','from')}
-      {stationInput('To station','to')}
-      {stationInput('Connecting station','connect')}
-      <datalist id="station-options">{options.map(o=><option key={o.code} value={o.code} label={o.name}/>)}</datalist>
-      <div className="grid gap-1.5"><Label htmlFor="inbound-train">Inbound train</Label>
-        <Input id="inbound-train" required name="inbound" className="rounded-full h-11 px-4.5" value={sel.inTrain} onChange={e=>onSel({...sel,inTrain:e.target.value})}/></div>
+      <ComboboxField id="from-station" label="From station" name="from" value={sel.from} placeholder="Search stations…" load={searchStations} onChange={v=>onSel({...sel,from:v})}/>
+      <ComboboxField id="to-station" label="To station" name="destination" value={sel.to} placeholder="Search stations…" load={searchStations} onChange={v=>onSel({...sel,to:v})}/>
+      <ComboboxField id="connect-station" label="Connecting station" name="connect" value={sel.connect} placeholder="Search stations…" load={searchStations} onChange={v=>onSel({...sel,connect:v})}/>
+      <ComboboxField id="inbound-train" label="Inbound train" name="inbound" value={sel.inTrain} placeholder="Search trains…" load={searchTrains} onChange={v=>onSel({...sel,inTrain:v})}/>
       <div className="grid gap-1.5"><Label htmlFor="inbound-date">Inbound service date</Label>
         <Input id="inbound-date" required type="date" name="inboundDate" defaultValue="2026-12-18" className="rounded-full h-11 px-4.5"/></div>
-      <div className="grid gap-1.5"><Label htmlFor="onward-train">Onward train</Label>
-        <Input id="onward-train" required name="onward" ref={onward} aria-invalid={mismatch} aria-describedby={mismatch?'station-fix':undefined} className="rounded-full h-11 px-4.5" value={sel.outTrain} onChange={e=>onSel({...sel,outTrain:e.target.value})}/></div>
+      <span aria-invalid={mismatch} className="contents"><ComboboxField id="onward-train" label="Onward train" name="onward" value={sel.outTrain} placeholder="Search trains…" load={searchTrains} onChange={v=>onSel({...sel,outTrain:v})}/></span>
       {mismatch && <div id="station-fix" className="sm:col-span-2 bg-[#fde3e7] rounded-md p-3.5 text-[#8c1023]"><p className="mb-2.5">Train E leaves from Delhi Junction (DLI). Choose an onward service at New Delhi (NDLS).</p>
-        <Button type="button" variant="secondary" onClick={()=>{onSel({...sel,outTrain:'B'});onward.current?.focus();setMismatch(false);}}>Use Train B at NDLS</Button></div>}
+        <Button type="button" variant="secondary" onClick={()=>{onSel({...sel,outTrain:'B'});document.getElementById('onward-train')?.focus();setMismatch(false);}}>Use Train B at NDLS</Button></div>}
       <div className="grid gap-1.5"><Label htmlFor="onward-date">Onward service date</Label>
         <Input id="onward-date" required type="date" name="onwardDate" defaultValue="2026-12-18" className="rounded-full h-11 px-4.5"/></div>
       <Button type="submit" disabled={busy} className="justify-self-start sm:col-span-2">Assess connection</Button>
