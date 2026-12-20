@@ -55,7 +55,6 @@ jobs:
             --no-fail-on-empty-changeset \
             --tags Project=FogModeDemo \
             --parameter-overrides \
-              OperatorCidr=${{ vars.OPERATOR_CIDR }} \
               RecipientDigest=${{ secrets.RECIPIENT_DIGEST }} \
               EndUtc=$END_UTC
       - name: Show stack outputs

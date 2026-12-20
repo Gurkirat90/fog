@@ -59,15 +59,12 @@ def main():
         if address.count('@') != 1 or any(ch.isspace() for ch in address):
             raise SystemExit('Invalid demo email.')
     if args.op == 'deploy':
-        network = ipaddress.IPv4Network(os.environ['FOG_OPERATOR_CIDR'])
-        if network.prefixlen != 32:
-            raise SystemExit('Set FOG_OPERATOR_CIDR to the operator IPv4 address with /32.')
         end = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=30)).strftime('%Y-%m-%dT%H:%M:%S.000Z')
         subprocess.run(['npm', 'run', 'package:aws'], check=True)
         subprocess.run(['sam', 'deploy', '--template-file', 'template.yaml', '--resolve-s3',
                         '--stack-name', STACK, '--region', region, '--capabilities', 'CAPABILITY_IAM',
                         '--no-fail-on-empty-changeset', '--tags', 'Project=FogModeDemo', '--parameter-overrides',
-                        f'OperatorCidr={network}', 'RecipientDigest=' + hashlib.sha256(address.encode()).hexdigest(),
+                        'RecipientDigest=' + hashlib.sha256(address.encode()).hexdigest(),
                         f'EndUtc={end}'], check=True)
         outputs = stack_info(cfn)
     if not outputs:

@@ -2,9 +2,6 @@ AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
 Description: Fog Mode private, time-limited NDLS demo
 Parameters:
-  OperatorCidr:
-    Type: String
-    AllowedPattern: '([0-9]{1,3}\.){3}[0-9]{1,3}/32'
   RecipientDigest:
     Type: String
     AllowedPattern: '[a-f0-9]{64}'
@@ -53,17 +50,6 @@ Resources:
       OpenApiVersion: '3.0.1'
       MethodSettings:
         - {ResourcePath: '/*', HttpMethod: '*', ThrottlingRateLimit: 10, ThrottlingBurstLimit: 20, DataTraceEnabled: false}
-      Auth:
-        ResourcePolicy:
-          IpRangeWhitelist: [!Ref OperatorCidr]
-          CustomStatements:
-            - Effect: Deny
-              Principal: '*'
-              Action: execute-api:Invoke
-              Resource: execute-api:/*
-              Condition:
-                NotIpAddress:
-                  aws:SourceIp: !Ref OperatorCidr
   CardApi:
     Type: AWS::Serverless::Function
     Properties:
