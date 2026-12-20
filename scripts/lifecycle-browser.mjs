@@ -6,14 +6,14 @@ try {
   const page = await browser.newPage({viewport:{width:390,height:844}});
   await page.goto(process.env.FOG_URL ?? 'http://127.0.0.1:4173/');
   await page.getByText('Enter dated services',{exact:true}).click();
-  await page.getByLabel('Onward train',{exact:true}).click();await page.getByPlaceholder('Search trains…').fill('E');await page.getByText('Use “E”').click();
+  await page.getByLabel('Onward train',{exact:true}).fill('E');
   await page.getByRole('button',{name:'Assess connection'}).click();
   await page.getByText('Inbound arrives at NDLS but onward departs DLI').waitFor();
   await page.getByRole('button',{name:'Use Train B at NDLS'}).click();
   await page.getByRole('button',{name:'Assess connection'}).click();
   await page.getByRole('heading',{name:'Keep the original plan'}).waitFor();
   await page.getByRole('button',{name:'Explore time and walking allowance'}).click();
-  const slider=page.getByRole('slider',{name:'Extra walking minutes'});
+  const slider=page.getByLabel('Extra walking minutes');
   await slider.focus();
   for(let n=0;n<5;n++)await slider.press('ArrowRight');
   await page.getByRole('button',{name:'Use this allowance'}).click();
