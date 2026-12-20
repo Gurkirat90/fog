@@ -56,13 +56,11 @@ export function Assessment({d,previous,elapsed=0,live=false,card,act,busy=false}
     'Check a later backup':'↗','Prepare the backup now':'↗'
   };
   return <>
-    <div key={d.action+'-'+d.version} className="verdict-in">
     <p className="text-xs font-bold tracking-[.14em] uppercase text-destructive">Connecting station <Badge variant="outline" className="ml-1 border-destructive text-destructive">{d.legs.inbound.call.station}</Badge></p>
     {recovered && <p className="inline-block mt-3 font-semibold text-sm text-[#14663c] bg-[#dff2e6] rounded-full px-3 py-1">Connection restored</p>}
     <h1 tabIndex={-1} id="action-heading" className="text-3xl md:text-4xl font-semibold tracking-tight leading-[1.16] mt-3 mb-2.5"><span className="state-icon" aria-hidden="true">{symbol[d.action]}</span>{d.action}</h1>
     {d.gapMinutes !== null && <p className="summary text-lg"><strong className="tabular-nums">{d.gapMinutes} min</strong> to change · Allow {d.allowance?.min}–{d.allowance?.max} min</p>}
     <p className="mt-1.5 text-muted-foreground max-w-[44ch]">{d.reason}.</p>
-    </div>
     <section aria-label="Two-train timeline" className="mt-6 mb-1">
       <div className="legs grid grid-cols-2 gap-3.5">{(['inbound','onward'] as const).map((key,i)=>{
         const leg = d.legs[key];

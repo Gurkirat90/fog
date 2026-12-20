@@ -72,15 +72,3 @@
 .arrival-point,.departure-point{ position:absolute;top:50%;width:14px;height:14px;border-radius:50%;transform:translate(-50%,-50%);background:#fff;border:3px solid var(--ink); }
 .departure-point{ border-radius:4px;transform:translate(-50%,-50%) rotate(45deg);background:var(--red);border-color:var(--red);transition:left 220ms cubic-bezier(.23,1,.32,1); }
 summary{cursor:pointer}
-
-/* motion: purposeful, <300ms, ease-out curves; killed by the reduced-motion rule above */
-@keyframes collapsible-down{from{height:0}to{height:var(--radix-collapsible-content-height)}}
-[data-state="open"][data-radix-collapsible-content]{animation:collapsible-down .22s cubic-bezier(.23,1,.32,1)}
-@keyframes verdict-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-.verdict-in{animation:verdict-in .22s cubic-bezier(.23,1,.32,1)}
-@keyframes rise-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.backup,.handoff{animation:rise-in .22s cubic-bezier(.23,1,.32,1)}
-.map-viewport{transition:transform .22s cubic-bezier(.23,1,.32,1)}
-.map-viewport.dragging{transition:none}
-@keyframes hub-pulse{0%{opacity:.3}70%{opacity:.06}100%{opacity:.06}}
-.hub-pulse{animation:hub-pulse 2.4s ease-out infinite}
