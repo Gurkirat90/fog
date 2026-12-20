@@ -26,6 +26,7 @@ function RouteVisual({card,sel}:{card:Card|null;sel:RouteSel}) {
   const [picked,setPicked] = useState<{x:number;y:number;text:string}|null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const drag = useRef<{x:number;y:number;tx:number;ty:number}|null>(null);
+  const [dragging,setDragging] = useState(false);
   useEffect(()=>{
     if (!live) { setPts([]); return; }
     let off = false;
@@ -96,16 +97,16 @@ function RouteVisual({card,sel}:{card:Card|null;sel:RouteSel}) {
   </g>;
   return <div className="map-panel relative bg-secondary border border-border rounded-lg p-6 flex-col justify-center min-h-[340px] sticky top-5 max-[860px]:static max-[860px]:min-h-0 max-[860px]:py-4 max-[860px]:px-4 flex">
     <svg ref={svgRef} viewBox="0 0 420 290" role="img" aria-label={'Railway routes via ' + hubCode} style={{touchAction:'none', cursor:'grab'}}
-      onPointerDown={e=>{ (e.target as Element).setPointerCapture?.(e.pointerId); drag.current = {x:e.clientX, y:e.clientY, tx:view.tx, ty:view.ty}; }}
+      onPointerDown={e=>{ (e.target as Element).setPointerCapture?.(e.pointerId); drag.current = {x:e.clientX, y:e.clientY, tx:view.tx, ty:view.ty}; setDragging(true); }}
       onPointerMove={e=>{ const d = drag.current, svg = svgRef.current; if (!d || !svg) return;
         const f = 420 / svg.getBoundingClientRect().width;
         setView(v=>({...v, tx:d.tx + (e.clientX - d.x) * f, ty:d.ty + (e.clientY - d.y) * f})); }}
-      onPointerUp={()=>{ drag.current = null; }} onPointerLeave={()=>{ drag.current = null; }}>
-      <g transform={`translate(${view.tx} ${view.ty}) scale(${view.k})`}>
+      onPointerUp={()=>{ drag.current = null; setDragging(false); }} onPointerLeave={()=>{ drag.current = null; setDragging(false); }}>
+      <g className={dragging ? 'map-viewport dragging' : 'map-viewport'} style={{transform:`translate(${view.tx}px,${view.ty}px) scale(${view.k})`, transformOrigin:'210px 145px', transformBox:'view-box'} as React.CSSProperties}>
       {pts.length ? <>
         {track(pts[0] ?? [], 'var(--red)', 'in')}{track(pts[1] ?? [], 'var(--ink)', 'out')}
         {pts.flat().filter(p=>p.code!==hubCode).map((p,i)=>dot(p, p.name + ' · ' + p.code, 's'+i))}
-        {hub && <><circle cx={hub.x} cy={hub.y} r="21" fill="var(--red)" opacity=".16"/>
+        {hub && <><circle cx={hub.x} cy={hub.y} r="21" fill="var(--red)" className="hub-pulse"/>
         <circle cx={hub.x} cy={hub.y} r="10" fill="var(--red)" stroke="#fffefa" strokeWidth="3.5"/>
         <text x={Math.min(320,Math.max(110,hub.x))} y={hub.y < 100 ? hub.y + 42 : hub.y - 28} textAnchor="middle" fontSize="16" fontWeight="750" fill="var(--ink)">{hub.name} · {hub.code}</text></>}
       </> : <>
@@ -113,7 +114,7 @@ function RouteVisual({card,sel}:{card:Card|null;sel:RouteSel}) {
         <line x1="20" y1="246" x2="196" y2="132" stroke="#f7f2e7" strokeWidth="7" strokeDasharray="1.5 9" opacity=".55"/>
         <line x1="224" y1="118" x2="398" y2="30" stroke="var(--ink)" strokeWidth="7" strokeLinecap="round"/>
         <line x1="224" y1="118" x2="398" y2="30" stroke="#f7f2e7" strokeWidth="7" strokeDasharray="1.5 9" opacity=".55"/>
-        <circle cx="215" cy="125" r="24" fill="var(--red)" opacity=".16"/>
+        <circle cx="215" cy="125" r="24" fill="var(--red)" className="hub-pulse"/>
         <circle cx="215" cy="125" r="13" fill="var(--red)" stroke="#fffefa" strokeWidth="4"/>
         <text x="24" y="230" fontSize="15" fontWeight="650" fill="var(--ink)">{legs ? label(legs.inbound,'arrives') : 'Train ' + (sel.inTrain || '—') + ' arrives'}</text>
         <text x="215" y="162" textAnchor="middle" fontSize="17" fontWeight="750" fill="var(--ink)">{hubCode}</text>
